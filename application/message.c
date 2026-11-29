@@ -56,6 +56,7 @@
 #include "message_defs.h"
 #include "application_web.h"
 #include "application_config.h"
+#include "system_web.h"
 
 
 //#define DEBUG_UDP_MESSAGES
@@ -103,6 +104,7 @@ int receive_wind_speed_confirm(tsWIND_SPEED_CNFM *psMsg, SOCKADDR_IN sDest);
 // external variables
 // extern NON_VOL_VARIABLES_T config;
 extern APP_WEB_VARIABLES_T app_web;
+extern SYS_WEB_VARIABLES_T sys_web;
 
 //static variables
 static LED_REMOTE_STATE_T remote_led_strip_state[6];
@@ -268,6 +270,8 @@ int receive_led_strip_request(tsLED_STRIP_RQST *psMsg, SOCKADDR_IN sDest)
    
         // send confirmation message
         send_led_strip_confirm(iError, sDest, htonl(psMsg->sHeader.transaction), htonl(psMsg->sHeader.sequence));
+
+        sprintf(sys_web.status_message, "LED pattern requested by remote device %s", app_web.led_last_request_ip); 
     }
 
     return EXIT_SUCCESS;

@@ -70,7 +70,7 @@ u16_t application_ssi_handler(int iIndex, char *pcInsert, int iInsertLen, void *
 
         case SSI_clpat: //clpat
         {
-            printed = snprintf(pcInsert, iInsertLen, "%d", app_web.led_current_pattern);
+            printed = snprintf(pcInsert, iInsertLen, "%s", get_pattern_name(app_web.led_current_pattern));
         } 
         break;
 
@@ -120,6 +120,7 @@ u16_t application_ssi_handler(int iIndex, char *pcInsert, int iInsertLen, void *
             }
         }
         break;
+
 
          // *** application  SSI end ***
         /************************************************************************************************/

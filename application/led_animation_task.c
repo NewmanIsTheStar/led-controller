@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include <stdatomic.h>
 #include "pico/stdlib.h"
@@ -14,6 +15,7 @@
 #include "watchdog.h"
 #include "application_config.h"
 #include "application_web.h"
+#include "system_web.h"
 #include "utility.h"
 
 void animation_blank(rgbw_t *buffer, uint hold_cycles);
@@ -36,6 +38,7 @@ const struct {
         {animation_breath,  "Breath"},     
 };
 
+extern SYS_WEB_VARIABLES_T sys_web;
 extern APP_WEB_VARIABLES_T app_web;
 extern atomic_uint_fast8_t  g_master_brightness;
 
@@ -55,25 +58,34 @@ void led_animation_task(void *params)
     led_set_master_brightness(180);
 
     set_led_pattern_local(cfg->led_pattern); 
+    set_led_speed_local(cfg->led_speed);    
+    sprintf(sys_web.status_message, "Default LED pattern"); 
 
     for (;;) 
     {
+        // determine live pattern
         live_pattern = get_double_buf_integer(&local_pattern, 0);
         CLIP(live_pattern, 0, count_of(pattern_table)-1);
+        set_led_pattern_local(live_pattern); 
 
+        // determine live transistion delay
         live_speed = get_double_buf_integer(&local_speed, 0);
         CLIP(live_speed, 0, 3000);
+        set_led_speed_local(live_speed); 
 
+        // create the next frame based on the live patten
         buf = led_get_back_buffer();
         pattern_table[live_pattern].pat(buf, live_speed);
 
-        // animation_snakes(buf, cfg->led_speed);
-
-        // Atomically hand off frame to vLedRenderTask
+        // pass next frame to animation render task
         led_submit_frame();
 
+        // tell the watchdog task that we are still alive
         watchdog_pulse((int *)params);
-        vTaskDelay(pdMS_TO_TICKS(16)); // Producer rate is completely decoupled from render rate
+
+        // delay until next frame needs to be generated
+        // note: animation rate is decoupled from render rate
+        vTaskDelay(pdMS_TO_TICKS(16));
     }
 }
 
@@ -421,7 +433,7 @@ void animation_blank(rgbw_t *buffer, uint hold_cycles)
     static int led_index;
     static int step;
 
-    // change update patten
+    // update patten
     if (cycle++ >= hold_cycles)
     {
         cycle = 0;
