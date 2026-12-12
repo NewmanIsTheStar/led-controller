@@ -12,6 +12,7 @@
 #include "pluto.h"
 #include "application_config.h"
 #include "watchdog.h"
+#include "utility.h"
 
 // 256-entry 16-bit Gamma LUT (Gamma = 2.2, max = 65280)
 static const uint16_t gamma16_lut[256] = 
@@ -50,6 +51,7 @@ static uint32_t grbw_dma_buf[MAX_LEDS];
 static PIO  led_pio;
 static uint led_sm;
 static uint led_dma_chan;
+static TickType_t render_task_period = pdMS_TO_TICKS(13);
 
 // --- Public API for Producer / UI / Network Tasks ---
 
@@ -181,14 +183,23 @@ void led_render_task(void *params)
 
     CLIP(cfg->led_number, 0, MAX_LEDS);
 
-    // configure dma
-    led_hw_init();
+    // wait forever for a valid gpio TODO: backport to led_controller
+    for(;;)
+    {
+        if (gpio_valid(cfg->led_pin))
+        {
+            // configure dma
+            led_hw_init();
+            break;
+        }
+        SLEEP_MS(10000);
+    }
 
     // remember the active number of LEDS
     active_led_count = cfg->led_number;
 
-    // 13 ms period (~76.9 Hz) leaves ~1.0 ms reset latch after the 12.0 ms RGBW transfer
-    const TickType_t xPeriod = pdMS_TO_TICKS(13);
+    // // 13 ms period (~76.9 Hz) leaves ~1.0 ms reset latch after the 12.0 ms RGBW transfer
+    // const TickType_t xPeriod = pdMS_TO_TICKS(13);
     TickType_t xLastWakeTime = xTaskGetTickCount();
 
     for (;;) 
@@ -216,6 +227,20 @@ void led_render_task(void *params)
         }
 
         watchdog_pulse((int *)params);
-        vTaskDelayUntil(&xLastWakeTime, xPeriod);
+        vTaskDelayUntil(&xLastWakeTime, render_task_period);
+    }
+}
+
+void set_render_task_period(bool blank)
+{
+    if (blank) 
+    {
+        // use long period since LEDs are off
+        render_task_period = pdMS_TO_TICKS(1000);
+    }
+    else
+    {
+        // use regular task delay to achieve approx 80 Hz and service 300 LEDs
+        render_task_period = pdMS_TO_TICKS(13);
     }
 }

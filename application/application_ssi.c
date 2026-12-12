@@ -29,10 +29,12 @@ extern SYS_WEB_VARIABLES_T sys_web;
 
 
 
-u16_t application_ssi_handler(int iIndex, char *pcInsert, int iInsertLen, void *connection_state)
+u16_t application_ssi_handler(int iIndex, char *pcInsert, int iInsertLen, void *connection_state, int *error_status)
 {
     size_t printed;
     int animation_number = 0;
+
+    *error_status = 0; 
 
     switch(iIndex) 
     {
@@ -127,7 +129,8 @@ u16_t application_ssi_handler(int iIndex, char *pcInsert, int iInsertLen, void *
 
         default:
         {
-            printed = snprintf(pcInsert, iInsertLen, "Unhandled SSI tag [%d]", iIndex);    
+            printed = snprintf(pcInsert, iInsertLen, "Unhandled SSI tag [%d]", iIndex);   
+            *error_status = 1;  
         }
         break;                 
     }

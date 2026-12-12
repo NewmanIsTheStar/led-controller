@@ -117,7 +117,7 @@ void led_strip_task(void *params)
         cfg->led_pin = 28;
         cfg->led_pattern = 2;
 
-        if (cfg->led_pin && cfg->led_speed)
+        if (gpio_valid(cfg->led_pin)
         {
             PIO pio = pio0;
             int sm = 0;
@@ -159,7 +159,7 @@ void led_strip_task(void *params)
                 CLIP(cfg->led_pattern_when_irrigation_active , 0, count_of(pattern_table));
                 CLIP(cfg->led_pattern_when_irrigation_terminated , 0, count_of(pattern_table));
                 CLIP(live_pattern, 0, count_of(pattern_table));
-
+                CLIP(cfg->led_number, 0, 1024);
                 CLIP(cfg->led_speed, 0, 30000);
                 
                 set_led_pattern_local(cfg->led_pattern); 
