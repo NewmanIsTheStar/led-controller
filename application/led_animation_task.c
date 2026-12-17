@@ -17,6 +17,7 @@
 #include "application_web.h"
 #include "system_web.h"
 #include "utility.h"
+#include "shared_data.h"
 
 void animation_blank(rgbw_t *buffer, uint hold_cycles);
 void animation_scan(rgbw_t *buffer, uint hold_cycles);
@@ -67,6 +68,12 @@ void led_animation_task(void *params)
     int test = 0;
     rgbw_t *buf;
     int new_pattern = -1;
+
+    {
+        char ntp_host[32] = "FUBAR";
+        SYS_CFG_READ_STR(time_server[0], ntp_host);
+        printf("NTP HOST IS %s  ===============================\n", ntp_host);
+    }
 
     // warm up cool-white SK6812 strips by slightly trimming Blue and White
     led_set_white_balance(255, 240, 210, 235);

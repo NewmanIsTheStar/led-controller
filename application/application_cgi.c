@@ -23,10 +23,10 @@
 
 
 
-extern APP_CONFIG_T config;
+//extern APP_CONFIG_T config;
 extern APP_WEB_VARIABLES_T app_web;
 extern SYS_WEB_VARIABLES_T sys_web;
-extern WORKER_TASK_T worker_tasks[];
+//extern WORKER_TASK_T worker_tasks[];
 
 extern char current_calendar_web_page[50];
 

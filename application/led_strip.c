@@ -46,6 +46,7 @@
 
 #include "application_config.h"
 #include "application_web.h"
+#include "shared_data.h"
 
 // #define IS_RGBW cfg->led_rgbw
 #define NUM_PIXELS cfg->led_number
@@ -69,7 +70,7 @@ void pattern_police(int sm, uint len, uint t);
 void pattern_breath(int sm, uint len, uint t);
 
 // external variables
-// extern APP_CONFIG_T config;
+// //extern APP_CONFIG_T config;
 extern APP_WEB_VARIABLES_T app_web;
 
 // types
@@ -109,7 +110,8 @@ void led_strip_task(void *params)
     int err = 0;
 
     printf("led_strip_task started\n");
-    //printf("Using pin %d at flash address %x\n", WS2812_PIN, &led_strip_task);    
+    //printf("Using pin %d at flash address %x\n", WS2812_PIN, &led_strip_task);   
+   
 
     for(;;)
     {
