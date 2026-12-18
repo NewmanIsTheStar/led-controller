@@ -103,8 +103,8 @@ int receive_wind_speed_confirm(tsWIND_SPEED_CNFM *psMsg, SOCKADDR_IN sDest);
 
 // external variables
 // extern NON_VOL_VARIABLES_T config;
-extern APP_WEB_VARIABLES_T app_web;
-extern SYS_WEB_VARIABLES_T sys_web;
+//extern APP_WEB_VARIABLES_T app_web;
+//extern SYS_WEB_VARIABLES_T sys_web;
 
 //static variables
 static LED_REMOTE_STATE_T remote_led_strip_state[6];

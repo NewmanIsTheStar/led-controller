@@ -103,7 +103,7 @@ void mqttsu_sprinkler_override_end(void);
 extern volatile uint32_t unix_time;
 // extern NON_VOL_VARIABLES_T config;
 // extern WEB_VARIABLES_T web;
-extern SYS_WEB_VARIABLES_T sys_web;
+//extern SYS_WEB_VARIABLES_T sys_web;
 //extern WORKER_TASK_T worker_tasks[];
 
 // global variables

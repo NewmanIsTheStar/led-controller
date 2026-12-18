@@ -27,6 +27,9 @@ typedef struct
     tMYCGIHandler pfnCGIHandler;
 } MY_CGI_T;
 
+
+extern APP_WEB_VARIABLES_T app_web;
+
 int application_web_init(void);
 
 

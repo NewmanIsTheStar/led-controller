@@ -71,7 +71,7 @@ void pattern_breath(int sm, uint len, uint t);
 
 // external variables
 // //extern APP_CONFIG_T config;
-extern APP_WEB_VARIABLES_T app_web;
+//extern APP_WEB_VARIABLES_T app_web;
 
 // types
 typedef void (*pattern)(int sm, uint len, uint t);

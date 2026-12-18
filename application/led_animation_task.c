@@ -39,8 +39,8 @@ const struct {
         {animation_breath,  "Breath"},     
 };
 
-extern SYS_WEB_VARIABLES_T sys_web;
-extern APP_WEB_VARIABLES_T app_web;
+//extern SYS_WEB_VARIABLES_T sys_web;
+//extern APP_WEB_VARIABLES_T app_web;
 extern atomic_uint_fast8_t  g_master_brightness;
 
 static int live_pattern = -1;

@@ -22,8 +22,8 @@
 #endif
 
 extern volatile uint32_t unix_time;
-extern APP_WEB_VARIABLES_T app_web;
-extern SYS_WEB_VARIABLES_T sys_web;
+//extern APP_WEB_VARIABLES_T app_web;
+//extern SYS_WEB_VARIABLES_T sys_web;
 // //extern APP_CONFIG_T config;
 
 
