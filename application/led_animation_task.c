@@ -69,12 +69,6 @@ void led_animation_task(void *params)
     rgbw_t *buf;
     int new_pattern = -1;
 
-    {
-        char ntp_host[32] = "FUBAR";
-        SYS_CFG_READ_STR(time_server[0], ntp_host);
-        printf("NTP HOST IS %s  ===============================\n", ntp_host);
-    }
-
     // warm up cool-white SK6812 strips by slightly trimming Blue and White
     led_set_white_balance(255, 240, 210, 235);
     led_set_master_brightness(180);
