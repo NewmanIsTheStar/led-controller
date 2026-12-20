@@ -43,6 +43,7 @@
 #include "application_web.h"
 #include "system_config.h"
 #include "system_web.h"
+#include "shared_data.h"
 
 #define DISCOVERY_PAYLOAD_BUFFER_SIZE (2400)   // large payload sent to home assistant for automatic device discovery
 #define ALL_RELAYS (8)                         // message indicating all relay states need to be published
@@ -70,6 +71,7 @@ typedef enum
 } MQTT_REASON_T;
 
 // prototypes -- mqttsu_ prefix is used for local functions, whereas lwip functions use mqtt_ 
+int mqttsu_get_user_config(void);
 int mqttsu_sanitize_user_config(void);
 int mqttsu_initialize(void);
 int mqttsu_deinitialize(int (*subsytem_init_func)(void));
@@ -137,6 +139,8 @@ static int connection_backoff_ms = CONNECTION_BACKOFF_MS_DEFAULT;
 static MQTT_REASON_T connection_restart_reason = MQTT_REASON_UNKNOWN;
 static int published_number_of_relays = 0;
 static int mqtt_irrigation_override_zone = -1;
+static SYSTEM_CONFIG_T mqtt_sys;
+static APP_CONFIG_T mqtt_cfg;
 
 /*!
  * \brief Support relay control and monitoring via MQTT
@@ -153,7 +157,8 @@ void mqtt_task(void *params)
 
    
     // // check and correct critical user configuration settings
-    // mqttsu_sanitize_user_config();
+    mqttsu_get_user_config();
+    mqttsu_sanitize_user_config();
      
     while (true)
     {    
@@ -271,6 +276,23 @@ int mqttsu_deinitialize(int (*subsytem_init_func)(void))
 
 
  /*!
+ * \brief retrieve user configuration
+ *
+ * \param params none
+ * 
+ * \return 0 on success
+ */
+int mqttsu_get_user_config(void)
+{
+    // make local copy of configuration
+    SYS_CFG_COPY(&mqtt_sys);   
+    APP_CFG_COPY(&mqtt_cfg);
+
+
+    return(0);
+}
+
+ /*!
  * \brief perform sanity check on critical user config values
  *
  * \param params none
@@ -280,9 +302,9 @@ int mqttsu_deinitialize(int (*subsytem_init_func)(void))
 int mqttsu_sanitize_user_config(void)
 {   
     // force zero termination
-    sys->mqtt_user[sizeof(sys->mqtt_user)- 1] = 0;
-    sys->mqtt_password[sizeof(sys->mqtt_password)- 1] = 0;
-    sys->mqtt_broker_address[sizeof(sys->mqtt_broker_address)- 1] = 0;
+    mqtt_sys->mqtt_user[sizeof(mqtt_sys->mqtt_user)- 1] = 0;
+    mqtt_sys->mqtt_password[sizeof(mqtt_sys->mqtt_password)- 1] = 0;
+    mqtt_sys->mqtt_broker_address[sizeof(mqtt_sys->mqtt_broker_address)- 1] = 0;
 
     return(0);
 }
@@ -302,16 +324,16 @@ int mqttsu_initialize_connection(void)
     // generate unique mqtt client name
     sprintf(sys_web.mqtt_client_name, "%s-%02x-%02x-%02x-%02x-%02x-%02x", APP_NAME, sys_web.mac[0], sys_web.mac[1], sys_web.mac[2], sys_web.mac[3], sys_web.mac[4], sys_web.mac[5]);
 
-    if (sys->mqtt_broker_address[0] != 0)
+    if (mqtt_sys->mqtt_broker_address[0] != 0)
     {
-        broker_ip.addr = address_string_to_ip(sys->mqtt_broker_address);
+        broker_ip.addr = address_string_to_ip(mqtt_sys->mqtt_broker_address);
    
         if (broker_ip.addr)
         {            
             memset(&ci, 0, sizeof(ci));
             ci.client_id = sys_web.mqtt_client_name;
-            ci.client_user = sys->mqtt_user;
-            ci.client_pass = sys->mqtt_password;
+            ci.client_user = mqtt_sys->mqtt_user;
+            ci.client_pass = mqtt_sys->mqtt_password;
             ci.keep_alive = 30;
 
             cyw43_arch_lwip_begin();
